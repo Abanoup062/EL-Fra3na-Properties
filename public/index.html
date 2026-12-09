@@ -62,7 +62,7 @@ tbody tr,table tr{transition:background .15s}table tr:hover td{background:#fffbe
 .ov{animation:fade .2s both}.ov .card{animation:up .3s both}@keyframes fade{from{opacity:0}to{opacity:1}}
 @media(max-width:600px){.bg i{filter:blur(40px)}.bg i:nth-child(1){width:300px;height:300px}.bg i:nth-child(2){width:340px;height:340px}.brand{font-size:18px}.brand small{display:block;margin:0}}
 
-@media print{nav,header button,.noprint{display:none}body{background:#fff;color:#000}}
+@media print{nav,header button,.noprint{display:none}body{background:#fff;color:#000}.tw{break-inside:avoid;page-break-inside:avoid}tr,td,th{break-inside:avoid;page-break-inside:avoid}thead{display:table-header-group}h2,h3,h4{break-after:avoid;page-break-after:avoid}}
 /* ===== stronger motion ===== */
 .bg{background:linear-gradient(120deg,#fbfcff,#eef2fc,#fff8e0,#eef2fc);background-size:300% 300%;animation:bgshift 16s ease-in-out infinite}
 @keyframes bgshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -258,6 +258,7 @@ function setHB(k,v){const h=HB();h[k]=v===''?'':(typeof v==='boolean'?v:+v);go()
 function setHBR(k,v){const h=HB();h.r[k]=v===''?'':+v;go()}
 function setHBX(k,v){const h=HB();h.x[k]=v===''?'':+v;go()}
 function hbReset(){if(!confirm('ترجع كل الأسعار والمعدلات للقيم الافتراضية المنشورة؟'))return;const h=HB();h.r=Object.assign({},HB_R_DEF);go()}
+function hbResetAll(){if(!confirm('ترجع الحسبة كلها للقيم الافتراضية؟ المساحة والأدوار والتشطيب والمصاعد والبنود وأي سعر عدّلته هيتمسح.'))return;const h=HB();h.area='';h.floors='';h.lvl='super';h.lifts='';h.lift=true;h.x=Object.assign({},HB_XDEF);h.r=Object.assign({},HB_R_DEF);go()}
 function hbCalc(){
  const h=HB(),r=h.r;
  const area=hbN(h.area)||0,fl=Math.floor(hbN(h.floors)||0);
@@ -422,7 +423,8 @@ ${rateRow('floorMult','مسطح الأرضيات = كام × المساحة',0.1
 ${rateRow('gypsumMult','مسطح الجبس بورد = كام × المساحة',0.1)}
 ${rateRow('pointsPerM2','نقاط كهرباء لكل م² مبني',0.05)}
 </table></div><button class="s" style="margin-top:10px" onclick="hbReset()">إرجاع القيم الافتراضية</button></div>`;
- return `${banner}${inputs}${kpis}${qty}
+ const resetCard=`<div class="card"><h2>بيانات محفوظة</h2><div class="note" style="line-height:1.9">الحسبة دي واحدة على مستوى الحساب، مش لكل مشروع لوحده: اللي بتكتبه فيها (المساحة والأدوار ومستوى التشطيب والمصاعد والبنود، وأي سعر تعدّله) بيتحفظ ويرجع زي ما هو لما تفتحها تاني. يعني أرقام مشروع قديم أو سعر عدّلته قبل كده يفضل ظاهر ويدخل في الحساب من غير ما تاخد بالك. لو بتحسب مشروع جديد، ابدأ من الأول بالتصفير.</div><button class="d" style="margin-top:8px" onclick="hbResetAll()">تصفير البيانات والرجوع للقيم الافتراضية</button></div>`;
+ return `${banner}${inputs}${resetCard}${kpis}${qty}
 <div class="card"><h2>تستخدمها إزاي مع العميل</h2><div class="note" style="line-height:1.9">اسأله عن المساحة وعدد الأدوار، واختار مستوى التشطيب، وقول الرقم على طول. لو العميل عايز رقم واحد قول «حوالي ${E.built?R(E.mid):'—'} جنيه، يعني ${E.built?R2(E.perM):'—'} جنيه للمتر». ولو سأل عن الخرسانة والحديد قول ${E.built?fmt(Math.round(E.concVol))+' متر مكعب خرسانة و'+fmt(Math.round(E.steelT*10)/10)+' طن حديد':'—'}. لو ضغط على السعر قول إن ده تقدير بأسعار السوق النهارده، والسعر النهائي بيطلع من الرسومات وعرض مقاول.<br><button class="s" style="margin-top:8px" onclick="hbCopy()">انسخ الحسبة</button></div></div>
 ${cover}${detail}${conc}${mix}${manual}${steps}${rates}
 <div class="card"><h2>اللي مش داخل في الحسبة</h2><div class="note" style="line-height:1.9">${HB_EXCL.map(x=>'· '+x).join('<br>')}<br>ومش شاملة ضريبة القيمة المضافة، ولا فرق لو المقاول بيحسب على المساحة الصافية أو الإجمالية. لازم تتقال للعميل مع الرقم.</div></div>
@@ -771,4 +773,5 @@ async function boot(){
  document.body.classList.add('in');render()}
 boot();
 </script></body></html>
+
 
