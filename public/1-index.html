@@ -801,7 +801,7 @@ function bqMake(p){const G=bqBase(p);
    res:t.res.map(([k,r])=>({id:uid(),k,n:BQ_R[k].n,u:BQ_R[k].u,r,p:BQ_R[k].p,st:BQ_R[k].st,s:BQ_R[k].s}))}));
  items.push({id:uid(),k:'water',n:BQ_WITEM.n,st:BQ_WITEM.st,u:BQ_WITEM.u,q:0,pm:0,sc:'shell',
   res:[{id:uid(),k:'water',n:BQ_R.water.n,u:BQ_R.water.u,r:1,p:140,st:BQ_R.water.st,s:BQ_R.water.s}]});
- const out={geo:{built:G.built,floorArea:'',landArea:'',upperArea:'',areaOk:0,floors:G.floors,scope:'shell',waterP:140,tankV:18,plainT:0.10,footK:0.18,cols:'',footW:'',footD:'',footT:'',soilQ:2,tiePct:0.20,loadKgM2:1000,builtUsed:G.built,floorsUsed:G.floors,unitsUsed:G.units,gw:0,del:[]},items};
+ const out={geo:{built:G.built,floorArea:'',landArea:'',upperArea:'',areaOk:0,floors:G.floors,scope:'shell',waterP:140,tankV:18,plainT:0.10,footK:0.18,cols:'',footW:'',footD:'',footT:'',soilQ:2,tiePct:0.20,loadKgM2:1000,stage:'setup',builtUsed:G.built,floorsUsed:G.floors,unitsUsed:G.units,gw:0,del:[]},items};
  bqSyncWater(out);return out}
 function bqWaterItem(){return {id:uid(),k:'water',n:BQ_WITEM.n,st:BQ_WITEM.st,u:BQ_WITEM.u,q:0,pm:0,sc:'shell',
   res:[{id:uid(),k:'water',n:BQ_R.water.n,u:BQ_R.water.u,r:1,p:140,st:BQ_R.water.st,s:BQ_R.water.s}]}}
@@ -853,6 +853,7 @@ function bqAddI(){const p=P();const b=bqOf(p);const n=prompt('اسم البند 
  b.items.push({id:uid(),k:'custom',n,st:'fin',u:prompt('وحدة قياس البند (م²، م³، وحدة...)')||'م²',q:1,pm:0,sc:'full',res:[]});go()}
 function bqDelI(id){const b=bqOf(P());if(!confirm('حذف البند ده من الخطة؟'))return;const it=b.items.find(x=>x.id==id);if(it&&it.k!=='custom'&&it.k!=='water'&&b.geo.del.indexOf(it.k)<0)b.geo.del.push(it.k);b.items=b.items.filter(x=>x.id!=id);go()}
 function bqToggle(id){BQO=BQO.indexOf(id)>=0?BQO.filter(x=>x!=id):BQO.concat([id]);render()}
+function bqSetStage(k){const b=bqOf(P());b.geo.stage=k;go()}
 function bqOpenAll(){const b=bqOf(P());BQO=(b.items||[]).map(it=>it.id);render()}
 function bqCloseAll(){BQO=[];render()}
 function bqRecalc(){const p=P();const b=bqOf(p);const G=bqBase(p);b.geo.built=G.built;b.geo.floors=G.floors;b.geo.builtUsed=G.built;
@@ -925,9 +926,28 @@ function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);const items=b.ite
  const saleBase=saleAll>0?saleAll:soldVal;const planCost=bqTotFor(b,'full');const margin=saleBase-commTot-planCost;
  const resGroups=bqResGroups(b);const resTot=sum(resGroups.map(g=>g.tot));
  const resRows=resGroups.map(g=>`<tr style="background:var(--card2)"><td colspan="2"><b>${esc(g.g)}</b></td><td><b>${fmt(Math.round(g.tot))}</b> ج</td><td><b>${resTot?fmt(Math.round(100*g.tot/resTot)):0}%</b></td><td></td></tr>`+g.rows.map(r=>`<tr><td></td><td>${esc(r.n)}</td><td>${fmt(Math.round(r.q*10)/10)} ${esc(r.u)}${bqResExtra(r,b)?`<div class="note" style="font-size:11px">= ${esc(bqResExtra(r,b))}</div>`:''}</td><td>${fmt(Math.round(r.c))} ج</td><td>${resTot?fmt(Math.round(1000*r.c/resTot)/10):0}%</td></tr>`).join('')).join('');
+ const stIdx=Math.max(0,BQ_ST.findIndex(x=>x[0]===(b.geo.stage||'setup')));
+ const stCur=BQ_ST[stIdx]||BQ_ST[0], stNext=BQ_ST[stIdx+1]||null;
+ const stItems=k=>items.filter(it=>it.st===k&&bqInc(b,it));
+ const nextList=stNext?stItems(stNext[0]):[];
+ const nextCost=sum(nextList.map(it=>bqIC(it)));
+ const nextRes=(()=>{const m={};nextList.forEach(it=>(it.res||[]).forEach(l=>{if(!m[l.k])m[l.k]={k:l.k,n:l.n,u:l.u,q:0,c:0};m[l.k].q+=bqQ(it,l);m[l.k].c+=bqC(it,l)}));return Object.keys(m).map(k=>m[k]).sort((a,c)=>c.c-a.c)})();
+ const leadFor=k=>k==='steel'||k==='wire'?'قبل ٧ أيام':(k==='cementBag'||k==='brick'?'قبل ٣ أيام':(k==='sand'||k==='gravel'?'قبل يومين':(k==='water'?'قبل يوم':'قبل ٣ أيام')));
+ const nextRows=nextRes.filter(r=>bqResGrp(r.k)==='خامات').map(r=>`<tr><td>${esc(r.n)}</td><td><b>${fmt(Math.round(r.q*10)/10)}</b> ${esc(r.u)}${bqResExtra(r,b)?`<div class="note" style="font-size:11px">= ${esc(bqResExtra(r,b))}</div>`:''}${r.k==='steel'?`<div class="note" style="font-size:11px">افتراض توزيع الأقطار: ٥٠٪ قطر ١٦ · ٣٠٪ قطر ١٢ · ٢٠٪ قطر ١٠</div>`:''}</td><td>${leadFor(r.k)}</td><td>${fmt(Math.round(r.c))} ج</td></tr>`).join('');
+ const nextWork=nextRes.filter(r=>bqResGrp(r.k)!=='خامات');
+ const workRows=nextWork.map(r=>`<tr><td>${esc(r.n)}</td><td><b>${fmt(Math.round(r.q*10)/10)}</b> ${esc(r.u)}</td><td>${fmt(Math.round(r.c))} ج</td></tr>`).join('');
+ const stageCard=`<div class="card"><h2>احتياجات المرحلة الجاية</h2>
+  <div class="note">اختار المرحلة اللى انت واقف عندها بضغطة، والتطبيق يقولك المرحلة اللى بعدها ومحتاج تشترى إيه قبلها. الكميات دى نفس موارد البنود اللى تحت، مش حساب تانى.</div>
+  <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${BQ_ST.map((x,i)=>`<button class="${i===stIdx?'b':'s'}" style="margin:0" onclick="bqSetStage('${x[0]}')">${x[1]}</button>`).join('')}</div>
+  <div class="note" style="margin-top:8px">انت واقف عند: <b>${stCur[1]}</b> · والمرحلة الجاية: <b>${stNext?stNext[1]:'مفيش — دى آخر مرحلة'}</b></div>
+  ${stNext?`<div class="tw" style="margin-top:8px"><table><tr><th>الخامة</th><th>الكمية المطلوبة</th><th>اطلب قبل</th><th>التكلفة (ج)</th></tr>${nextRows||'<tr><td colspan="4" class="note">المرحلة دى ملهاش خامات مسجلة.</td></tr>'}<tr style="background:#e7f4e7"><td colspan="2"><b>إجمالى فلوس المرحلة الجاية</b></td><td></td><td><b>${fmt(Math.round(nextCost))}</b></td></tr></table></div>
+   ${workRows?`<div class="tw" style="margin-top:8px"><table><tr><th>المصنعيات والمعدات فى المرحلة</th><th>الكمية</th><th>التكلفة (ج)</th></tr>${workRows}</table></div>`:''}
+   <div class="note" style="margin-top:6px">بنود المرحلة الجاية: ${nextList.map(it=>esc(it.n)+' '+fmt(it.q)+' '+esc(it.u)).join(' · ')||'—'}</div>`:'<div class="note">دى آخر مرحلة، مفيش حاجة بعدها.</div>'}
+  <div class="note" style="margin-top:6px">«اطلب قبل» افتراض: أسمنت وطوب قبل ٣ أيام، حديد قبل ٧ أيام، رمل وزلط قبل يومين، مياه قبل يوم. عدّلها لو موردك محتاج وقت تانى.</div></div>`;
  const wPct=tot?100*WS.cost/tot:0;
  return `${projSel()}
  <div class="banner"><b>كل بند في المشروع، متكسر على موارده: كل خامة وكل صنايعي وكل معدة وكل مياه وكهرباء، ومجموع البند، والشهور اللي الفلوس بتتصرف فيها.</b> الكميات محسوبة من مساحة المشروع بمعدلات من تبويب «الحسبة»، وكل معدل وسعر ظاهره وتعدله بنفسك لو أسعار الغردقة مختلفة. أسعار البنود منشورة في ديسمبر 2026، وتاريخ كل مصدر مكتوب جنب السعر في آخر الصفحة. الخطة دي تقدير للتخطيط، مش مصروفات مسجلة، ومبتتضافش على العهدة ولا على مستحقات الموردين.</div>
+ ${stageCard}
  <div class="card"><h2>نطاق الحساب</h2><div class="note" style="margin-bottom:8px">اختار لحد فين تحسب: عظم بس، أو لحد المحارة، أو تشطيب كامل. البنود اللي بره النطاق بتخرج من الإجمالي والنسب، وتفضل ظاهرة في الجدول بشكل باهت عشان تعرف إنها موجودة.</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${scopeBtns}</div>
   <div class="note" style="margin-top:8px">داخل النطاق: <b>${inc.length}</b> بند${outN?`، وخارج النطاق <b>${outN}</b> بند`:''}.</div></div>
