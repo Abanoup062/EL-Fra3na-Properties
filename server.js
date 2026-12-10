@@ -235,7 +235,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const home = 'index.html';
+    const home = '4-index.html';
     const f = path.join(__dirname, 'public', url.pathname === '/' ? home : path.normalize(url.pathname).replace(/^(\.\.[\/\\])+/, ''));
     if (!f.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404, SEC); return res.end('Not found'); }
     res.writeHead(200, { ...SEC, 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
