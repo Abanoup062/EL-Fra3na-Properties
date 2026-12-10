@@ -235,7 +235,9 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const home = '1-pharos_index.html';
+    const PUBDIR = path.join(__dirname, 'public');
+function pickHome(){ try { const cand = fs.readdirSync(PUBDIR).filter(f=>/app-v(\d+)\.html$/.test(f)).map(f=>({f:f,n:+f.match(/app-v(\d+)\.html$/)[1]})).sort((a,b)=>b.n-a.n); if(cand.length) return cand[0].f; } catch(e) {} return '1-index.html'; }
+const home = pickHome();
     const f = path.join(__dirname, 'public', url.pathname === '/' ? home : path.normalize(url.pathname).replace(/^(\.\.[\/\\])+/, ''));
     if (!f.startsWith(path.join(__dirname, 'public')) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404, SEC); return res.end('Not found'); }
     res.writeHead(200, { ...SEC, 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
