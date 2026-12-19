@@ -725,10 +725,10 @@ const BQ_R={
 const BQ_FOOTS=[{n:'ق١',w:1.80,d:2.00,c:5},{n:'ق٢',w:1.90,d:2.20,c:15},{n:'ق٣',w:2.40,d:2.60,c:6}];
 const BQ_TIE_L=263;
 /* ===== معدلات على مستوى التطبيق (مش على مستوى المشروع) ===== */
-const RATES_DEF={steelFoot:11.3,steelTie:60,steelCol:96,steelBeam:95,steelStair:100,concPerM2:0.30,isofFactor:1.6};
+const RATES_DEF={steelFoot:11.3,steelTie:60,steelCol:126,steelBeam:100,steelStair:100,concPerM2:0.30,isofFactor:1.6};
 const RATES_SRC={steelFoot:'جدول القواعد: ق١ ٧⌀١٢ لكل اتجاه / ق٢ ٨⌀١٢ / ق٣ ٦⌀١٦، طول السيخ = بُعد القاعدة − ١٠ سم. المتوسط المرجح على ٥+١٥+٦ قاعدة = ٧٩٩ كجم ÷ ٧٠٫٩ م³',
  steelTie:'جدول تسليح الميدات (م): ٣⌀١٢ علوى + ٣⌀١٢ سفلى + كانات ٦⌀٨/م على مقطع ٢٥×٦٠ — ٨٫٩٨ كجم/م ÷ ٠٫١٥ م³/م',
- steelCol:'جدول الأعمدة (الدور الثالث والرابع): ٣٠×٦٠ = ٨⌀١٢ + ٤⌀١٦ + كانات ٦⌀٨/م — ١٧٫٣ كجم/م ÷ ٠٫١٨ م³/م',
+ steelCol:'متوسط حصر الأعمدة (٤٤ عمود): ٢٫٩٧ طن ÷ ٢٣٫٤٩ م³ = ١٢٦ كجم/م³ — وجدول العمود ٣٠×٦٠ لوحده ٩٦ كجم/م³',
  steelBeam:'تقدير من العرف المصرى — مفيش جدول تسليح كمرات/بلاطات فى الرسمة اللى وصلت',
  steelStair:'تقدير من العرف المصرى — مفيش جدول تسليح سلالم',
  concPerM2:'تقدير: ٠٫٣٠ م³ خرسانة لكل م² دور (١٨٪ أعمدة + ٥٠٪ كمرات وبلاطات + ٧٪ سلالم)',
@@ -795,11 +795,11 @@ const BQ_ITEMS=[
  {k:'exc',n:'حفر وردم',st:'siteprep',m0:1,du:1,u:'م³',d:'exc',res:[['machine',0.006],['diesel',0.35],['lWorker',0.02],['truck',0.004]]},
  {k:'dew',n:'نزح المياه',st:'siteprep',m0:1,du:2,u:'وردية',d:'dew',res:[['pump',1],['diesel',8],['lWorker',0.5]]},
  {k:'plain',n:'نظافة وقاعدة عادية',st:'found',m0:2,du:1,u:'م³',d:'plain',res:[['cementBag',4],['sand',0.45],['gravel',0.85],['water',0.2],['lWorker',0.25],['machine',0.01]]},
- {k:'foot',n:'قواعد وسملات',st:'found',m0:2,du:2,u:'م³',d:'foot',res:[['cementBag',7],['sand',0.4],['gravel',0.8],['steel',80],['wire',1.5],['timber',0.5],['water',0.25],['lCarp',0.0625],['lSteel',0.2667],['lMason',0.25],['lWorker',0.22],['machine',0.05]]},
+ {k:'foot',n:'قواعد وسملات',st:'found',m0:2,du:2,u:'م³',d:'foot',res:[['cementBag',6],['sand',0.45],['gravel',0.85],['steel',80],['wire',1.5],['timber',0.5],['water',0.25],['lCarp',0.0625],['lSteel',0.2667],['lMason',0.25],['lWorker',0.22],['machine',0.05]]},
  {k:'isof',n:'عزل القواعد',st:'found',m0:3,du:1,u:'م²',d:'isof',res:[['membrane',1.05],['primer',0.3],['lWorker',0.06]]},
- {k:'col',n:'أعمدة',st:'struct',m0:3,du:2,u:'م³',d:'col',res:[['cementBag',7],['sand',0.4],['gravel',0.8],['steel',120],['wire',1.5],['timber',6],['water',0.25],['lCarp',0.6],['lSteel',0.6],['lMason',0.25],['lWorker',0.25],['machine',0.05]]},
- {k:'beam',n:'كمرات وبلاطات',st:'struct',m0:4,du:3,u:'م³',d:'beam',res:[['cementBag',7],['sand',0.4],['gravel',0.8],['steel',95],['wire',1.5],['timber',8],['water',0.25],['lCarp',0.5333],['lSteel',0.475],['lMason',0.25],['lWorker',0.22],['machine',0.06]]},
- {k:'stair',n:'سلالم',st:'struct',m0:5,du:1,u:'م³',d:'stair',res:[['cementBag',7],['sand',0.4],['gravel',0.8],['steel',100],['wire',1.5],['timber',9],['water',0.25],['lCarp',0.9],['lSteel',0.8],['lWorker',0.25],['machine',0.06]]},
+ {k:'col',n:'أعمدة',st:'struct',m0:3,du:2,u:'م³',d:'col',res:[['cementBag',7],['sand',0.45],['gravel',0.85],['steel',126],['wire',1.5],['timber',6],['water',0.25],['lCarp',0.6],['lSteel',0.6],['lMason',0.25],['lWorker',0.25],['machine',0.05]]},
+ {k:'beam',n:'كمرات وبلاطات',st:'struct',m0:4,du:3,u:'م³',d:'beam',res:[['cementBag',7],['sand',0.45],['gravel',0.85],['steel',100],['wire',1.5],['timber',8],['water',0.25],['lCarp',0.5333],['lSteel',0.475],['lMason',0.25],['lWorker',0.22],['machine',0.06]]},
+ {k:'stair',n:'سلالم',st:'struct',m0:5,du:1,u:'م³',d:'stair',res:[['cementBag',7],['sand',0.45],['gravel',0.85],['steel',100],['wire',1.5],['timber',9],['water',0.25],['lCarp',0.9],['lSteel',0.8],['lWorker',0.25],['machine',0.06]]},
  {k:'walls',n:'مباني الطوب',st:'mason',m0:5,du:3,u:'م² حيطة',d:'walls',res:[['brick',55],['cementBag',0.15],['sand',0.02],['water',0.01],['frames',0.08],['openForm',0.05],['lMason',0.0786],['lWorker',0.06]]},
  {k:'plaster',n:'المحارة',st:'mason',m0:6,du:3,u:'م²',d:'plaster',res:[['cementBag',0.13],['sand',0.022],['water',0.005],['lPlaster',0.09],['lWorker',0.04]]},
  {k:'roofiso',n:'عزل الأسطح',st:'iso',m0:7,du:1,u:'م²',d:'roofiso',res:[['membrane',1.1],['primer',0.3],['lWorker',0.07]]},
@@ -954,6 +954,13 @@ function bqOf(p){if(!p.boq||!p.boq.items||!p.boq.geo)p.boq=bqMake(p);const b=p.b
      if(w>1){const f=1/w;const R={};(it.res||[]).forEach(r=>{R[r.k]=r});
        ['brick','cementBag','sand','water','lMason','lWorker'].forEach(k=>{if(R[k])R[k].r=Math.round((+R[k].r||0)*f*10000)/10000})}
      it.wt=1;delete it.wtMan});
+ }catch(e){}}
+ if(!b.geo.v31){b.geo.v31=1;try{
+   /* المستندات المحفوظة قبل v31 بتفضل بمعدلات الحديد اللى اتخزنت معاها */
+   const _r31=RT();
+   [['col','steelCol'],['beam','steelBeam']].forEach(function(pr){const k=pr[0],rk=pr[1];
+     const it=(b.items||[]).find(x=>x.k===k);const l=it&&(it.res||[]).find(x=>x.k==='steel');if(!l)return;
+     if(Math.abs((+l.r||0)-(+_r31[rk]||0))>1e-6)b.geo['steel_'+k]=+_r31[rk]||0});
  }catch(e){}}
  if(!b.geo.v25){b.geo.v25=1;try{
    const nFl={};(b.items||[]).forEach(it=>{if(it.fl)nFl[it.fl]=1});
@@ -1147,6 +1154,19 @@ function bqStageSplitCard(b){
   <div class="tw" style="margin-top:8px"><table><tr><th>المرحلة</th><th>بنودها وكمياتها</th><th>فلوسها (ج)</th><th>٪</th></tr>${trs}
   <tr style="background:#eef2fb"><td><b>الإجمالى</b></td><td></td><td><b>${fmt(Math.round(T))}</b></td><td>100٪</td></tr></table></div></div>`}
 
+/* ===== موارد الخرسانة: أسمنت (كجم وشيكارة) · حديد (طن) · رمل · زلط — لكل بند خرسانة ===== */
+const BQ_MATK={cem:'cementBag',sand:'sand',gravel:'gravel',steel:'steel'};
+function bqConcIt(it){return !!it&&it.u==='م³'&&(it.res||[]).some(l=>l.k==='cementBag')}
+function bqMatLine(it,k){return (it.res||[]).find(l=>l.k===k)||null}
+function bqMatOf(it){const cem=bqMatLine(it,'cementBag'),st=bqMatLine(it,'steel'),sa=bqMatLine(it,'sand'),gr=bqMatLine(it,'gravel');
+ return {conc:+it.q||0,
+  cemKg:cem?bqQ(it,cem)*50:0, cemBags:cem?bqQ(it,cem):0,
+  stT:st?bqQ(it,st)/1000:0, saQ:sa?bqQ(it,sa):0, grQ:gr?bqQ(it,gr):0,
+  rCem:cem?(+cem.r||0)*50:0, rSt:st?+st.r||0:0, rSa:sa?+sa.r||0:0, rGr:gr?+gr.r||0:0,
+  cem:cem, st:st, sa:sa, gr:gr}}
+/* المعدل بيتكتب على سطر المورد نفسه، فالكمية والتكلفة بيتحدثوا فى كل التطبيق */
+function bqSetMat(iid,m,v){const it=bqItem(iid);if(!it)return;const l=bqMatLine(it,BQ_MATK[m]);if(!l)return;
+ const n=v===''?0:+v||0; l.r=Math.round((m==='cem'?n/50:n)*10000)/10000; go()}
 function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);
  const STO=BQ_ST.map(x=>x[0]),KO=BQ_ITEMS.map(x=>x.k);
  const kI=k=>{const q=KO.indexOf(k);return q<0?999:q};
@@ -1332,7 +1352,48 @@ function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);
   </table></div>`:'<div class="note" style="margin-top:10px">دى آخر مرحلة، مفيش حاجة بعدها.</div>'}
   <div class="note" style="margin-top:6px">«اطلب قبل» افتراض: أسمنت وطوب قبل ٣ أيام، حديد قبل ٧ أيام، رمل وزلط قبل يومين، مياه قبل يوم. عدّلها لو موردك محتاج وقت تانى.</div></div>`;
  const wPct=tot?100*WS.cost/tot:0;
- return `${projSel()}
+ const matList=items.filter(bqConcIt);
+ const MATG=[{g:'الأعمدة',ks:['col']},{g:'السقف (كمرات وبلاطات)',ks:['beam']},{g:'السلالم',ks:['stair']},{g:'القواعد (نظافة + قواعد)',ks:['plain','foot']}];
+ const matZero=()=>({conc:0,cemKg:0,cemBags:0,stT:0,saQ:0,grQ:0});
+ const matAdd=(t,m)=>{t.conc+=m.conc;t.cemKg+=m.cemKg;t.cemBags+=m.cemBags;t.stT+=m.stT;t.saQ+=m.saQ;t.grQ+=m.grQ};
+ const MT=matZero();const gTot={};
+ MATG.forEach(g=>{gTot[g.g]=matZero();g.list=matList.filter(it=>g.ks.indexOf(it.k)>=0)});
+ matList.forEach(it=>{if(!bqInc(b,it))return;const m=bqMatOf(it);matAdd(MT,m);MATG.forEach(g=>{if(g.ks.indexOf(it.k)>=0)matAdd(gTot[g.g],m)})});
+ const matCells=m=>`<td>${fmt(Math.round(m.conc*10)/10)}</td><td><b>${fmt(Math.round(m.cemKg))}</b></td><td>${fmt(Math.round(m.cemBags))}</td><td><b>${fmt(Math.round(m.stT*100)/100)}</b></td><td>${fmt(Math.round(m.saQ*10)/10)}</td><td>${fmt(Math.round(m.grQ*10)/10)}</td>`;
+ const matSumRows=MATG.filter(g=>g.list.length).map(g=>`<tr><td style="white-space:normal"><b>${esc(g.g)}</b> <span class="note" style="font-size:11px">${g.list.length} بند</span></td>${matCells(gTot[g.g])}</tr>`).join('');
+ const matInp=(it,m,val)=>`<input type="number" step="any" style="max-width:88px" value="${esc(Math.round(val*100)/100)}" onchange="bqSetMat('${it.id}','${m}',this.value)">`;
+ const matRow=it=>{const m=bqMatOf(it),on=bqInc(b,it);
+  return `<tr${on?'':' style="opacity:.5"'}><td style="white-space:normal">${esc(it.n)}${on?'':' <span class="note" style="font-size:11px">خارج النطاق</span>'}</td>
+   <td>${fmt(Math.round(m.conc*10)/10)}</td>
+   <td><b>${fmt(Math.round(m.cemKg))}</b></td>
+   <td>${fmt(Math.round(m.cemBags))}</td>
+   <td><b>${fmt(Math.round(m.stT*100)/100)}</b></td>
+   <td>${fmt(Math.round(m.saQ*10)/10)}</td>
+   <td>${fmt(Math.round(m.grQ*10)/10)}</td>
+   <td>${m.cem?matInp(it,'cem',m.rCem):'—'}</td>
+   <td>${m.sa?matInp(it,'sand',m.rSa):'—'}</td>
+   <td>${m.gr?matInp(it,'gravel',m.rGr):'—'}</td>
+   <td>${m.st?matInp(it,'steel',m.rSt):'—'}</td></tr>`};
+ const gKeys=MATG.reduce(function(a,g){return a.concat(g.ks)},[]);
+ const matOther=matList.filter(function(it){return gKeys.indexOf(it.k)<0});
+ const mOther=matZero();matOther.forEach(function(it){if(bqInc(b,it))matAdd(mOther,bqMatOf(it))});
+ const matOtherSumRow=(matOther.length&&mOther.conc>0)?`<tr><td style="white-space:normal"><b>بنود خرسانة تانية</b> <span class="note" style="font-size:11px">${matOther.length} بند</span></td>${matCells(mOther)}</tr>`:'';
+ const matOtherDetail=matOther.length?`<tr style="background:#eef2fb"><td colspan="11"><b>بنود خرسانة تانية</b> <span class="note" style="font-size:11px">${matOther.length} بند</span></td></tr>`+matOther.map(matRow).join(''):'';
+ const matDetail=MATG.map(g=>{const list=matList.filter(it=>g.ks.indexOf(it.k)>=0);if(!list.length)return '';
+  return `<tr style="background:#eef2fb"><td colspan="11"><b>${esc(g.g)}</b> <span class="note" style="font-size:11px">${list.length} بند</span></td></tr>`+list.map(matRow).join('')}).join('');
+ const matFold=`<details class="fold" open><summary><b>موارد الخرسانة — الأعمدة والسقف والقواعد كل واحد لوحده</b><span class="note">أعمدة ${fmt(Math.round(gTot['الأعمدة'].stT*100)/100)} طن حديد · سقف ${fmt(Math.round(gTot['السقف (كمرات وبلاطات)'].stT*100)/100)} طن حديد</span></summary><div class="foldb">
+  <div class="note" style="margin-bottom:8px">كل بند خرسانة لوحده: الخرسانة (م³)، والأسمنت (كجم وشيكارة ٥٠ كجم)، والحديد (طن)، والرمل والزلط (م³). الأعمدة والسقف والقواعد لكل واحد إجماليه، والتفصيل تحت بالبند والدور.</div>
+  <div class="tw"><table><tr><th rowspan="2" style="vertical-align:middle">البند</th><th colspan="6">الكميات</th></tr><tr><th>خرسانة (م³)</th><th>أسمنت (كجم)</th><th>شيكارة ٥٠ كجم</th><th>حديد (طن)</th><th>رمل (م³)</th><th>زلط (م³)</th></tr>
+  ${matSumRows}${matOtherSumRow}
+  <tr style="background:#e7f4e7"><td><b>إجمالى المشروع</b></td>${matCells(MT)}</tr></table></div>
+  <div class="note" style="margin:10px 0 6px">التفصيل بند بند، والمعدلات اللى على شمال كل صف هى معدلات البند لكل م³ خرسانة — تعدلها من هنا والكمية والتكلفة بيتحدثوا فى البند وفى «موارد المشروع» وفى إجمالى الخطة.</div>
+  <div class="tw"><table><tr><th rowspan="2" style="vertical-align:middle">البند</th><th colspan="6">الكميات</th><th colspan="4">المعدلات لكل م³ خرسانة — تعدلها من هنا</th></tr>
+  <tr><th>خرسانة (م³)</th><th>أسمنت (كجم)</th><th>شيكارة ٥٠ كجم</th><th>حديد (طن)</th><th>رمل (م³)</th><th>زلط (م³)</th><th>أسمنت (كجم)</th><th>رمل (م³)</th><th>زلط (م³)</th><th>حديد (كجم)</th></tr>
+  ${matDetail}${matOtherDetail}
+  <tr style="background:#e7f4e7"><td><b>الإجمالى</b></td><td><b>${fmt(Math.round(MT.conc*10)/10)}</b></td><td><b>${fmt(Math.round(MT.cemKg))}</b><div class="note" style="font-size:11px">= ${fmt(Math.round(MT.cemKg/10)/100)} طن</div></td><td><b>${fmt(Math.round(MT.cemBags))}</b></td><td><b>${fmt(Math.round(MT.stT*100)/100)}</b></td><td><b>${fmt(Math.round(MT.saQ*10)/10)}</b></td><td><b>${fmt(Math.round(MT.grQ*10)/10)}</b></td><td colspan="4" class="note">دى نفس معدلات البند — بتتعدل من هنا أو من «تفصيل» البند</td></tr></table></div>
+  <div class="note" style="margin-top:8px">الشيكارة ٥٠ كجم، والطن ٢٠ شيكارة. الخلطة الافتراضية للخرسانة المسلحة ٣٥٠ كجم أسمنت + ٠٫٤٥ م³ رمل + ٠٫٨٥ م³ زلط لكل م³، والقواعد ٣٠٠ كجم أسمنت لكل م³ — وكلها أرقام قابلة للتعديل من الجدول، مش ثابتة. الحديد على نسبة كل بند (كجم لكل م³ خرسانة) وانت بتحددها.</div>
+  ${matList.some(it=>!bqInc(b,it))?'<div class="note" style="margin-top:6px">فيه بنود خرسانة بره نطاق الحساب، ظاهرة باهتة ومش داخلة فى الإجمالى.</div>':''}</div></details>`;
+return `${projSel()}
  <div class="banner"><b>كل بند في المشروع، متكسر على موارده: كل خامة وكل صنايعي وكل معدة وكل مياه وكهرباء، ومجموع البند، والشهور اللي الفلوس بتتصرف فيها.</b> الكميات محسوبة من مساحة المشروع بمعدلات من تبويب «الحسبة»، وكل معدل وسعر ظاهره وتعدله بنفسك لو أسعار الغردقة مختلفة. أسعار البنود منشورة في ديسمبر 2026، وتاريخ كل مصدر مكتوب جنب السعر في آخر الصفحة. الخطة دي تقدير للتخطيط، مش مصروفات مسجلة، ومبتتضافش على العهدة ولا على مستحقات الموردين.</div>
  ${fold('احتياجات المرحلة اللى انت فيها واللى بعدها',stCur[1]+' — خاماتها '+fmt(Math.round(curAll))+' ج',stageCard)}
  ${fold('صبّات الأدوار',G.floors+' دور',bqFloorCard(b,G))}
@@ -1346,6 +1407,7 @@ function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);
   <div class="note" style="margin-top:6px;font-size:11px">مجاميع الصفوف مقربة لأقرب جنيه، فممكن تفرق جنيه أو اتنين لو جمعتها بإيدك. إجمالى الخطة داخل النطاق هو المرجع.</div>
   ${big?`<div class="note" style="margin-top:6px">أكبر بند داخل النطاق: <b>${esc(big.n)}</b> بـ${fmt(Math.round(bqIC(big)))} جنيه (${tot?fmt(Math.round(100*bqIC(big)/tot)):0}% من الخطة).</div>`:''}
   <div class="note" style="margin-top:6px">الإجمالي ده تفكيك خامات ومصنعية بأسعارها. سعر المتر في تبويب «الحسبة» أعلى لأنه سعر سوق شامل هامش المقاول، فالفرق بينهم مش خطأ في الحساب.</div></div>
+ ${matList.length?matFold:''}
  <details class="fold"><summary><b>نطاق الحساب</b><span class="note">${scN(sc)} · ${inc.length} بند</span></summary><div class="foldb"><div class="note" style="margin-bottom:8px">اختار لحد فين تحسب: عظم بس، أو لحد المحارة، أو تشطيب كامل. البنود اللي بره النطاق بتخرج من الإجمالي والنسب، وتفضل ظاهرة في الجدول بشكل باهت عشان تعرف إنها موجودة.</div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${scopeBtns}</div>
   <div class="note" style="margin-top:8px">داخل النطاق: <b>${inc.length}</b> بند${outN?`، وخارج النطاق <b>${outN}</b> بند`:''}.</div></div></details>
