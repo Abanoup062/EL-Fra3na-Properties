@@ -1,0 +1,10 @@
+services:
+  app:
+    build: .
+    restart: always
+    ports: ["3000:3000"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}   # postgres pooler URL, port 6543, sslmode=require
+      COOKIE_SECURE: "1"              # 0 فقط لو بتجرب من غير HTTPS
+      TRUST_PROXY: "1"
+      SETUP_CODE: ${SETUP_CODE:-}
