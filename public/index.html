@@ -1147,6 +1147,43 @@ function bqStageSplitCard(b){
   <div class="tw" style="margin-top:8px"><table><tr><th>المرحلة</th><th>بنودها وكمياتها</th><th>فلوسها (ج)</th><th>٪</th></tr>${trs}
   <tr style="background:#eef2fb"><td><b>الإجمالى</b></td><td></td><td><b>${fmt(Math.round(T))}</b></td><td>100٪</td></tr></table></div></div>`}
 
+
+/* ===== جدول الصرف: فلوس كل مرحلة موزعة على شهورها ===== */
+const BQ_MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function bqMLabel(start,i){if(!start)return 'شهر '+(i+1);const d=new Date(start+'T00:00:00');if(isNaN(d.getTime()))return 'شهر '+(i+1);const m=d.getMonth()+i;d.setMonth(m);return BQ_MN[d.getMonth()]+' '+d.getFullYear()}
+function bqSched(b){
+  const sc=(b.sched&&typeof b.sched==='object')?b.sched:{};
+  const dur=(sc.dur&&typeof sc.dur==='object')?sc.dur:{};
+  const rows=BQ_ST.map(st=>{const list=(b.items||[]).filter(it=>it.st===st[0]&&bqInc(b,it));return {k:st[0],n:st[1],c:sum(list.map(bqIC))}}).filter(r=>r.c>0);
+  const total=sum(rows.map(r=>r.c));
+  let m=0;
+  rows.forEach(r=>{const d=Math.max(0,Math.round(+dur[r.k]||0));r.d=d;if(d>0){r.from=m;m+=d}else{r.from=null}});
+  const months=[];for(let i=0;i<m;i++)months.push({i,by:[],amt:0});
+  rows.filter(r=>r.d>0).forEach(r=>{const per=r.c/r.d;for(let j=0;j<r.d;j++){months[r.from+j].amt+=per;months[r.from+j].by.push(r.n)}});
+  let cum=0;months.forEach(x=>{cum+=x.amt;x.cum=cum});
+  const scheduled=sum(rows.filter(r=>r.d>0).map(r=>r.c));
+  return {rows,total,scheduled,unscheduled:total-scheduled,months,span:m,start:sc.start||''};
+}
+function bqSchedCard(b){
+  const S1=bqSched(b);
+  const money=x=>fmt(Math.round(x));
+  const durOf=k=>{const d=(b.sched&&b.sched.dur&&b.sched.dur[k]);return (+d>0)?+d:''};
+  const stRows=S1.rows.map(r=>`<tr><td><b>${esc(r.n)}</b></td><td>${money(r.c)} ج</td><td>${S1.total?fmt(Math.round(1000*r.c/S1.total)/10):'0'}٪</td><td><input type="number" step="1" min="0" style="max-width:90px" value="${durOf(r.k)}" onchange="bqSchedDur('${r.k}',this.value)"></td><td>${r.d>0?('من الشهر '+(r.from+1)+' إلى '+(r.from+r.d)):'<span class="neg">غير مجدول</span>'}</td></tr>`).join('');
+  const monRows=S1.months.map(x=>`<tr><td>${x.i+1}</td><td>${esc(bqMLabel(S1.start,x.i))}</td><td class="note" style="white-space:normal">${esc(x.by.join(' · '))}</td><td><b>${money(x.amt)}</b></td><td>${money(x.cum)}</td><td>${S1.total?fmt(Math.round(1000*x.cum/S1.total)/10):'0'}٪</td></tr>`).join('');
+  return `<div class="card"><h2>جدول الصرف</h2>
+<div class="note" style="line-height:1.9">الجدول ده نفس فلوس البنود مقسومة على الوقت، مفيش رقم جديد بيتولد منه. كل مرحلة بتتصرف بالتساوي على عدد شهورها، والمراحل ورا بعض بالترتيب. المدد اللى تحت <b>تقدير مبدئي من عندى مش من أرقامك</b> — عدّلها زي ما تحب، ولو خليتها فاضية المرحلة بتطلع «غير مجدول» ومش بتتحسب فى الجدول.</div>
+<div class="f" style="margin-top:8px"><div><label>تاريخ البدء</label><input type="date" value="${esc(S1.start)}" onchange="bqSchedStart(this.value)"></div><div><label>مدة المشروع</label><input value="${S1.span?S1.span+' شهر':'—'}" readonly></div></div>
+<div class="tw" style="margin-top:8px"><table><tr><th>المرحلة</th><th>فلوسها (ج)</th><th>٪</th><th>المدة (شهر)</th><th>الشهور</th></tr>${stRows}<tr style="background:#eef2fb"><td><b>الإجمالى</b></td><td><b>${money(S1.total)}</b></td><td>100٪</td><td colspan="2"></td></tr></table></div>
+<div style="margin-top:8px"><button class="s" onclick="bqSchedFill()">توزيع مبدئي للمدد (تقدير — عدّله)</button> <button class="s" onclick="bqSchedClear()">مسح المدد</button></div>
+${S1.span?`<div class="tw" style="margin-top:10px"><table><tr><th>#</th><th>الشهر</th><th>المراحل النشطة</th><th>مصروف الشهر (ج)</th><th>التراكمي (ج)</th><th>٪ من الإجمالى</th></tr>${monRows}<tr style="background:#e6f4ea"><td colspan="3"><b>إجمالى المصروف المجدول</b></td><td><b>${money(S1.scheduled)}</b></td><td><b>${money(S1.scheduled)}</b></td><td>${S1.total?fmt(Math.round(1000*S1.scheduled/S1.total)/10):'0'}٪</td></tr></table></div>`:'<div class="note" style="margin-top:10px">مفيش مدد متحددة، فمفيش جدول شهري لسه. حدّد مدة لأي مرحلة فوق.</div>'}
+${S1.unscheduled>0.5?`<div class="note" style="margin-top:8px"><span class="neg">غير مجدول: ${money(S1.unscheduled)} ج</span> من إجمالى ${money(S1.total)} ج — دول مراحل مدتها لسه فاضية.</div>`:''}
+</div>`;
+}
+function bqSchedStart(v){const p=P();const b=bqOf(p);b.sched=b.sched||{};b.sched.start=v||'';go()}
+function bqSchedDur(k,v){const p=P();const b=bqOf(p);b.sched=b.sched||{};b.sched.dur=b.sched.dur||{};const n=v===''?0:+v;if(n>0)b.sched.dur[k]=Math.round(n);else delete b.sched.dur[k];go()}
+function bqSchedFill(){const p=P();const b=bqOf(p);const fl=Math.max(1,+b.geo.floors||1);b.sched=b.sched||{};b.sched.dur={siteprep:1,found:2,struct:fl,mason:2,iso:1,fin:3,mep:3,site:1,close:1};go()}
+function bqSchedClear(){const p=P();const b=bqOf(p);b.sched=b.sched||{};b.sched.dur={};go()}
+
 function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);
  const STO=BQ_ST.map(x=>x[0]),KO=BQ_ITEMS.map(x=>x.k);
  const kI=k=>{const q=KO.indexOf(k);return q<0?999:q};
@@ -1336,7 +1373,7 @@ function bqTab(){const p=P();const b=bqOf(p);const G=bqBase(p);
  <div class="banner"><b>كل بند في المشروع، متكسر على موارده: كل خامة وكل صنايعي وكل معدة وكل مياه وكهرباء، ومجموع البند، والشهور اللي الفلوس بتتصرف فيها.</b> الكميات محسوبة من مساحة المشروع بمعدلات من تبويب «الحسبة»، وكل معدل وسعر ظاهره وتعدله بنفسك لو أسعار الغردقة مختلفة. أسعار البنود منشورة في ديسمبر 2026، وتاريخ كل مصدر مكتوب جنب السعر في آخر الصفحة. الخطة دي تقدير للتخطيط، مش مصروفات مسجلة، ومبتتضافش على العهدة ولا على مستحقات الموردين.</div>
  ${fold('احتياجات المرحلة اللى انت فيها واللى بعدها',stCur[1]+' — خاماتها '+fmt(Math.round(curAll))+' ج',stageCard)}
  ${fold('صبّات الأدوار',G.floors+' دور',bqFloorCard(b,G))}
- ${fold('توزيع المراحل',BQ_ST.length+' مرحلة',bqStageSplitCard(b))}
+ ${fold('توزيع المراحل',BQ_ST.length+' مرحلة',bqStageSplitCard(b))} ${fold('جدول الصرف',(bqSched(b).span?bqSched(b).span+' شهر':'لسه'),bqSchedCard(b))}
  ${fold('الشراء الفعلى لكل مرحلة مقارنة بالحساب','',buyCard)}
  
  <div class="grid">${kpi('إجمالي البنود داخل النطاق',fmt(Math.round(tot))+' جنيه')}${kpi('تكلفة المتر المبني',bqUsedArea(b,G)?fmt(Math.round(tot/bqUsedArea(b,G)))+' جنيه/م²':'-')}${kpi('التحصيلات من عملاء المشروع',fmt(Math.round(coll))+' جنيه')}${kpi(tot-coll>=0?'الفرق: الخطة أعلى من التحصيل':'الفرق: التحصيل أعلى من الخطة',fmt(Math.round(Math.abs(tot-coll)))+' جنيه',tot-coll>=0?'warn':'pos')}</div>${bqAreaNote(b,G)}
